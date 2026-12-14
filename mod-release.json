@@ -4,7 +4,7 @@
   "displayName": "Jak II: The Cinematic Legacy",
   "description": "Cinematic character models in Jak II gameplay",
   "repository": "JacopoBassan/the-cinematic-legacy-jak2",
-  "version": "0.3.9",
+  "version": "0.3.10",
   "openGoalVersion": "v0.3.9",
-  "releaseNotes": "Daxter’s eyes now fill the lower and outer sockets while crouching, aiming and firing. His tongue and lower teeth follow the open jaw during wide shouts."
+  "releaseNotes": "Fixes a compile error when the installation path contains Unicode characters, such as the fraction slash (\u2044) reported on Steam Deck."
 }

@@ -10,6 +10,15 @@ ROOT = Path(__file__).resolve().parent
 PLATFORMS = ('windows-x64', 'macos-arm64', 'linux-x64')
 
 
+def goos_path(path):
+    """Quote a path for the GOOS reader, which accepts byte escapes, not JSON Unicode escapes."""
+    data = path.as_posix().encode('utf-8')
+    return '"' + ''.join(
+        chr(b) if 32 <= b < 127 and b not in (34, 92) else f'\\c{b:02x}'
+        for b in data
+    ) + '"'
+
+
 def host_platform():
     machine = platform.machine().lower()
     if sys.platform == 'win32' and machine in ('amd64', 'x86_64'):

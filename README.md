@@ -33,7 +33,7 @@ The installer builds the replacements from your installed game files. No game mo
 <tbody>
 <tr><th scope="row">Windows x64</th><td>✅ Tested</td><td>✅ Tested</td></tr>
 <tr><th scope="row">macOS · Apple Silicon</th><td>✅ Tested</td><td>✅ Tested</td></tr>
-<tr><th scope="row">Linux x64</th><td>✅ Tested</td><td>✅ Tested</td></tr>
+<tr><th scope="row">Linux x64 (e.g. Ubuntu and SteamOS)</th><td>✅ Tested</td><td>✅ Tested</td></tr>
 </tbody>
 </table>
 

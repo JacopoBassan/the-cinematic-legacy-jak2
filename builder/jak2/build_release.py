@@ -393,7 +393,7 @@ def build(data, tools, work, output, config):
     # environment. Insert it after native eye.o without rewriting other objects.
     helper = work / 'npc-ready/cinematic-eyes.gc'
     territory = config['regionalProfiles'][config['selectedSerial']]['territory']
-    command = '(begin (seval (set! *default-territory* ' + str(territory) + ')) (make "$OUT/obj/foreground.o") (make "$OUT/obj/texture-anim.o") (make "$OUT/obj/process-drawable.o") (make "$OUT/obj/eye.o") (asm-file ' + json.dumps(helper.as_posix()) + ' :color :write))'
+    command = '(begin (seval (set! *default-territory* ' + str(territory) + ')) (make "$OUT/obj/foreground.o") (make "$OUT/obj/texture-anim.o") (make "$OUT/obj/process-drawable.o") (make "$OUT/obj/eye.o") (asm-file ' + platform_tools.goos_path(helper) + ' :color :write))'
     run([platform_tools.tool_path(tools, 'goalc', config), '--game', GAME, '--proj-path', project, '--disable-ansi',
          '--port', '8282', '--debug-port', '8229', *platform_tools.compiler_options(config), '--cmd', command], work / '16-compile.log', env, project)
     from jak2.patch_archive import assemble

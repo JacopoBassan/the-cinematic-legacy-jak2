@@ -2,9 +2,9 @@
 
 Install vanilla Jak II in OpenGOAL Launcher, then follow the [source install steps](../README.md#install). Add the shared source once to see all three games. Setup builds the models from your own installed files.
 
-For a manual install, use **Jak II > Features > Mods > Add from File**. Select this game’s Windows x64 ZIP, Apple Silicon TAR.GZ or experimental Linux x64 TAR.GZ without unpacking it.
+For a manual install, use **Jak II > Features > Mods > Add from File**. Select this game’s Windows x64 ZIP, Apple Silicon TAR.GZ or Linux x64 TAR.GZ without unpacking it.
 
-Use official OpenGOAL tooling **v0.3.9**. The launcher protocol was checked with **v2.11.2**. Windows 10 or newer on x64 and Apple Silicon macOS are the tested platforms. Linux x64 is experimental. Real Linux launcher import, model conversion and gameplay are not yet validated. Intel Macs are unsupported.
+Use official OpenGOAL tooling **v0.3.9**. Use Windows 10 or newer on x64, Apple Silicon macOS or Linux x64. Intel Macs are unsupported.
 
 | Region | Supported disc |
 | --- | --- |
@@ -32,4 +32,4 @@ If you used **Add from File**, keep the local archive filename unchanged when up
 - **Failed conversion:** keep the logs in `OpenGOAL-Cinematic-Builds` inside the launcher data folder on Linux, or beside it on Windows and macOS. Report the error, disc revision and tooling version. Do not upload extracted assets or saves.
 - **Interrupted install:** preserve the reported recovery file, stage and backup. Do not remove a lock while its process is running.
 
-See [Mac support](macos.md), [experimental Linux support](linux.md) and [verification](verification.md) for the checked scope.
+See [Mac support](macos.md), [Linux support](linux.md) and [verification](verification.md) for the checked scope.

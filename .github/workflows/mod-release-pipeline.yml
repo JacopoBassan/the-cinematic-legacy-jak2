@@ -53,6 +53,8 @@ jobs:
       - uses: actions/setup-python@v7.1.0
         with:
           python-version: '3.11'
+      - name: Check Unicode paths with the official compiler
+        run: python tools/check_compiler_path.py
       - name: Package pinned native installer
         run: python tools/build_mod_installer.py --platform ${{ matrix.platform }} --output dist/input
       - name: Verify final Linux installer with asset-free fixtures
