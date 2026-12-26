@@ -4,7 +4,9 @@ retained fixtures use no game assets."""
 import hashlib
 import io
 import json
+import os
 from pathlib import Path
+import shutil
 import tarfile
 import tempfile
 from types import SimpleNamespace
@@ -173,6 +175,45 @@ class InstallerBoundaryTests(unittest.TestCase):
         (mod/'.builder/source'/module).write_bytes(b'tampered source')
         with self.assertRaisesRegex(ValueError,'checksum'):
             adapter.verify_bundle(mod,selected)
+
+    def test_bundle_file_failures_are_distinct(self):
+        root = adapter.bundle_root(self.root)
+        name = 'LICENSE.txt'
+        with self.assertRaisesRegex(ValueError, 'missing.*LICENSE'):
+            adapter.read_bundle_file(root, name, sha)
+        (root/name).write_bytes(b'license')
+        with self.assertRaisesRegex(ValueError, 'Cannot read.*LICENSE'):
+            adapter.read_bundle_file(root, name, Mock(side_effect=PermissionError(13, 'Access denied')))
+        with self.assertRaisesRegex(ValueError, 'Unsafe package'):
+            adapter.read_bundle_file(root, '../LICENSE.txt', sha)
+
+    @unittest.skipUnless(os.name == 'nt', 'Windows MAX_PATH boundary')
+    def test_long_numpy_license_still_checked(self):
+        name = ('.builder/python/Lib/site-packages/numpy-2.4.6.dist-info/licenses/'
+                'numpy/_core/include/numpy/libdivide/LICENSE.txt')
+        mod = self.root/('x'*150)
+        self.assertGreaterEqual(len(str(mod/name)), 260)
+        root = adapter.bundle_root(mod)
+        self.assertEqual(root, adapter.bundle_root(root))
+        target = root/name
+        try:
+            target.parent.mkdir(parents=True)
+            target.write_bytes(b'original')
+            manifest = dict(schemaVersion=1, game=GAME, gameAssetsIncluded=False, files={name:sha(target)})
+            (root/'bundle-manifest.json').write_text(json.dumps(manifest))
+            # A matching long entry reaches the required-source check.
+            with self.assertRaisesRegex(ValueError, 'missing required source'):
+                adapter.verify_bundle(mod, games.default_config())
+            target.write_bytes(b'changed')
+            with self.assertRaisesRegex(ValueError, 'checksum.*libdivide'):
+                adapter.verify_bundle(mod, games.default_config())
+            target.unlink()
+            with self.assertRaisesRegex(ValueError, 'missing.*libdivide'):
+                adapter.verify_bundle(mod, games.default_config())
+        finally:
+            if root.exists():
+                shutil.rmtree(root)
+
     def test_descriptor_cannot_select_arbitrary_code_or_paths(self):
         selected = games.default_config()
         with self.assertRaises(ValueError):games.validate({**selected,'builderModule':'os'})
@@ -182,18 +223,47 @@ class InstallerBoundaryTests(unittest.TestCase):
 
     def test_pinned_version_tools_are_preferred_and_bad_active_tools_rejected(self):
         root = self.root/'OpenGOAL'
-        pinned = root/'versions/official/v0.3.8'
+        pinned = root/'versions/official/v0.4.2'
         active = root/'active/bin'
-        pinned.mkdir(parents=True);active.mkdir(parents=True)
-        config = dict(openGoalVersion='v0.3.8',tools={})
-        for name in ('gk.exe','goalc.exe','extractor.exe'):
+        pinned.mkdir(parents=True)
+        active.mkdir(parents=True)
+        config = dict(openGoalVersion='v0.4.2', platform='windows-x64', tools={})
+        for name in ('gk.exe', 'goalc.exe', 'extractor.exe', 'avcodec-63.dll',
+                     'avformat-63.dll', 'avutil-61.dll'):
             (pinned/name).write_bytes(('pinned '+name).encode())
             (active/name).write_bytes(b'newer unsupported version')
-            config['tools'][name]=sha(pinned/name)
-        self.assertEqual(adapter.select_tools(root,config),pinned)
+            config['tools'][name] = sha(pinned/name)
+        self.assertEqual(adapter.select_tools(root, config), pinned)
         (pinned/'gk.exe').write_bytes(b'corrupt')
-        with self.assertRaisesRegex(ValueError,'v0.3.8'):
-            adapter.select_tools(root,config)
+        with self.assertRaisesRegex(ValueError, 'v0.4.2'):
+            adapter.select_tools(root, config)
+        for name in config['tools']:
+            (active/name).write_bytes(('pinned '+name).encode())
+        self.assertEqual(adapter.select_tools(root, config), active)
+        (active/'avutil-61.dll').unlink()
+        with self.assertRaisesRegex(ValueError, 'v0.4.2'):
+            adapter.select_tools(root, config)
+        (active/'avutil-61.dll').write_bytes(b'wrong DLL')
+        with self.assertRaisesRegex(ValueError, 'v0.4.2'):
+            adapter.select_tools(root, config)
+
+    def test_runtime_libraries_match_each_package_profile(self):
+        expected = {
+            'windows-x64': ('avcodec-63.dll', 'avformat-63.dll', 'avutil-61.dll'),
+            'macos-arm64': ('libavcodec.63.dylib', 'libavformat.63.dylib', 'libavutil.61.dylib'),
+            'linux-x64': ('libavcodec.so.63', 'libavformat.so.63', 'libavutil.so.61'),
+        }
+        for platform, names in expected.items():
+            with self.subTest(platform=platform):
+                selected = dict(games.default_config(), platform=platform)
+                config = games.compatibility(adapter.builder.ROOT, selected)
+                self.assertEqual(config['openGoalVersion'], 'v0.4.2')
+                self.assertEqual(adapter.platform_tools.runtime_libraries(config), names)
+                # A partially populated or empty set of library pins must never pass.
+                for missing in [(n,) for n in names] + [names]:
+                    tools = {n: h for n,h in config['tools'].items() if n not in missing}
+                    with self.assertRaisesRegex(ValueError, 'library pins'):
+                        adapter.platform_tools.runtime_libraries(dict(config, tools=tools))
 
     def test_launcher_game_locations_do_not_cross_active_games(self):
         for game in games.GAMES:
@@ -213,6 +283,15 @@ class InstallerBoundaryTests(unittest.TestCase):
         tools.mkdir(parents=True)
         (tools/'gk.exe').write_bytes(b'synthetic runtime')
         (tools/'goalc.exe').write_bytes(b'compiler fixture')
+        (tools/'extractor.exe').write_bytes(b'extractor fixture')
+        config['tools'] = {name: sha(tools/name) for name in ('gk.exe', 'goalc.exe', 'extractor.exe')}
+        for name in ('avcodec-63.dll', 'avformat-63.dll', 'avutil-61.dll'):
+            (tools/name).write_bytes(name.encode())
+            config['tools'][name] = sha(tools/name)
+        (public/selected['compatibilityFile']).write_text(json.dumps(config))
+        builder_root = patch.object(adapter.builder, 'ROOT', public)
+        builder_root.start()
+        self.addCleanup(builder_root.stop)
         for name in selected['runtimeFolders']:
             folder = data/name
             folder.mkdir(parents=True)

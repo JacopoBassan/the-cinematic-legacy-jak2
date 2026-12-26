@@ -1,54 +1,57 @@
 {
   "schemaVersion": 1,
   "game": "jak2",
-  "version": "0.3.10",
-  "openGoalVersion": "v0.3.9",
+  "version": "0.3.11",
+  "openGoalVersion": "v0.4.2",
   "platform": "windows-x64",
   "supportedSerials": [
     "SCES-51608",
     "SCUS-97265"
   ],
   "tools": {
-    "extractor.exe": "bc2d0718894c48f63e6bfcfe2535cf96401542286b1572aa1dbf4a90ff8f5cc9",
-    "goalc.exe": "8d877457c13349f43a8fe5a8622e319622de42e0ce4731f3b32e6a732600e28e",
-    "gk.exe": "ae8a107d6ecaaa7e83948b5c9c01fabf43a0117fd82a3305ae084114c54da45d"
+    "avcodec-63.dll": "4e27c2a4e67fa7744579c5e1b81823c5ff8d93b36fe3df81f92b715f20cb0f3b",
+    "avformat-63.dll": "6a590e2668049c83ea6ec266e0f9084a1a3626f2f01940360ef73e33cb58664a",
+    "avutil-61.dll": "6369158f581f78eb43d1e7768e0d2960c7add2647f061ddb19f3414cd734d9a3",
+    "extractor.exe": "a79330b0f28d862a4773ff72c0167c52e37643762d50345ceb326f10989b033c",
+    "gk.exe": "21514e906fb54c279a6d9e26e0e6359ec6d8579fa65eeb56ef7e58992d81ad72",
+    "goalc.exe": "4a862644636c943cfa8528a3afd621343925275add1155dde71653ad25be92bb"
   },
   "inputs": {},
   "source": {},
   "fr3Inputs": {
     "out/jak2/fr3/atollext.fr3": {
       "firstModel": "sig-lod0",
-      "sha256": "d34d92eeb656e3f46ee97f461c77c69427cfab2ffee87d607f901eb6172a456e"
+      "sha256": "b13350717ef0923dbc753bcffc8ed1de456cbef0fd074a396b3d1d825cd202d1"
     },
     "out/jak2/fr3/ctyasha.fr3": {
       "firstModel": "daxter-highres-lod0",
-      "sha256": "4a3ba7cd8136b478346a8f17582352292fe5d929bf01415fd9900eb94973b705"
+      "sha256": "923109308ced8b96b52454841a8299c8d4fb7b5bbc9e405544f4acd822d70095"
     },
     "out/jak2/fr3/GAME.fr3": {
       "firstModel": "collectables-bomb-blast-lod0",
-      "sha256": "4aba224d2b73249834476b2c25f5cfdf1ef4f6f0e9bdf33feb410e5c76654e69"
+      "sha256": "12c8ff1bde723c6aec037b6d67262eb2a97b5f01b9c1562a197ee312f127c332"
     },
     "out/jak2/fr3/stadblmp.fr3": {
       "firstModel": "youngsamos-highres-lod0",
-      "sha256": "b2eab602c7dee0967166e5e2e16f8de4406d8942c15594a27d3c96297c085b68"
+      "sha256": "59c24c8dfb60cb28d5fe5554783a5f53da86997a5c2e25a269f5ab5559128b38"
     },
     "out/jak2/fr3/underb.fr3": {
       "firstModel": "sig-lod0",
-      "sha256": "0e77407ae9a8ac6d23358bfa5384ee41ff3e47033dd20ba139087c59d4f93371"
+      "sha256": "cc4da1cddc122e4f6756f36a3295d79c1848012982e606caa48838a2fdb517c1"
     }
   },
   "sourceTrees": {
     "goal_src": {
-      "files": 4050,
-      "sha256": "fd605b6d4e8b6d789eb363769df8491f8a2fb1f8737cb1f37c2cd63dc88ca476"
+      "files": 4079,
+      "sha256": "a9d23157ace59c135b3097d2d5f9600fc96c31aae94230f479bfbb6e948c0649"
     },
     "decompiler": {
-      "files": 83,
-      "sha256": "74d4f8ae46de5be70f7e5a67b162f849558f44cba919812dde3ef4fc49cbbc98"
+      "files": 84,
+      "sha256": "586d5eb58c1e3cc88acfb5fca6875cd4bd5e4d442270564b6bd39fa4bd299c63"
     },
     "game": {
-      "files": 358,
-      "sha256": "6fa623babf949890351c2de732e912e185e6cdcb9df13c460f09763efa970ede"
+      "files": 419,
+      "sha256": "1a2fa4839bc6ed24dab72b6ba9b6192a7ec14500a9f2427ce03b2722be1f2e3a"
     }
   },
   "payloadPaths": [
@@ -74,9 +77,9 @@
         "iso_data/jak2/DGO/GARAGE.DGO": "735ea13a0a144263f10f339a119f132d3430521acd7e6d7a800cb8e3581a5fba",
         "iso_data/jak2/DGO/LINTCSTB.DGO": "89250cd42d9187e32b91c36b6275e06cb2101e66fdf883549f65589f6832ae4f",
         "iso_data/jak2/SCES_516.08": "81f3c37d0ce70245794bf441bb0c01841ac4036e2877532b9213575c855a6d92",
-        "out/jak2/iso/GAME.CGO": "09e628c79f0c5ee8d4a45c7720a98d8e34388675e44ca9d13bd102c75b69bcff"
+        "out/jak2/iso/GAME.CGO": "d5acbf55f6ea2b2004a5ea1e825343ba259ad30b832c6570cd7d2e8b5d8dbfeb"
       },
-      "validation": "Official OpenGOAL v0.3.9 full native extraction, territory-correct GAME compile, complete public-source portable conversion, six-model controls and exact native RGBA/indexed-context validation passed. PAL model/control components match the USA output; separate PAL live smoke not claimed.",
+      "validation": "Windows PAL v0.4.2 trial built and ran in game.",
       "elfHash": 18188891052467821088,
       "territory": 1
     },
@@ -94,9 +97,9 @@
         "iso_data/jak2/DGO/GARAGE.DGO": "735ea13a0a144263f10f339a119f132d3430521acd7e6d7a800cb8e3581a5fba",
         "iso_data/jak2/DGO/LINTCSTB.DGO": "89250cd42d9187e32b91c36b6275e06cb2101e66fdf883549f65589f6832ae4f",
         "iso_data/jak2/SCUS_972.65": "fbb80af1e2328629ca66ff21785e59bf7fec34b165b4ff659aff20fa45de7b66",
-        "out/jak2/iso/GAME.CGO": "0cbde73cbb3626fc02466dec1855c29688fd6dff11902f1fba9a16ee516f79bc"
+        "out/jak2/iso/GAME.CGO": "verify-native-rebuild"
       },
-      "validation": "Official OpenGOAL v0.3.9 full native extraction, territory-correct GAME compile, complete public-source portable conversion, six-model controls and exact native RGBA/indexed-context validation passed. Fresh official v0.3.9 bounded player boot, native movement/blink and visible Dark-horn smoke passed; no campaign or hosted launcher UI claim.",
+      "validation": "US retail disc input hashes verified. No US v0.4.2 conversion or gameplay run.",
       "elfHash": 18445016742498932084,
       "territory": 0,
       "fr3Inputs": {}

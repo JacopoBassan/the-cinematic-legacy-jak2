@@ -77,7 +77,14 @@ def verify():
             assert target.is_relative_to(ROOT) and target.is_file(), (page.name, reference)
     workflow = (ROOT/'.github/workflows/mod-release-pipeline.yml').read_text()
     assert '--draft' in workflow and '--draft=false' not in workflow
-    assert config['openGoalVersion'] == 'v0.3.9'
+    assert config['openGoalVersion'] == compatibility['openGoalVersion'] == 'v0.4.2'
+    for host in ('windows-x64', 'macos-arm64', 'linux-x64'):
+        profile = json.loads((builder/f'platforms/{host}.json').read_text())
+        assert f"/{config['openGoalVersion']}/" in profile['toolArchive']['url']
+        if host != 'windows-x64':
+            assert profile['openGoalVersion'] == config['openGoalVersion']
+        tools = compatibility['tools'] if host == 'windows-x64' else profile['tools']
+        assert len(tools) == 6 and all(re.fullmatch('[0-9a-f]{64}', value) for value in tools.values())
     for path in builder.rglob('*.py'):
         ast.parse(path.read_bytes(), filename=str(path))
     result = {'passed': True, 'game': game, 'sourceFiles': len(source_names),

@@ -293,8 +293,16 @@ def _install_locked(payload, mod, backup, selected, game_config, *, base_data=No
     entries = manifest['files']
     metadata_files = list(METADATA_FILES)
     runtime = platform_tools.tool_path(mod, 'gk', selected)
-    if not runtime.is_file() or sha(runtime) != manifest['runtimeSha256']:
+    reject_reparse(runtime)
+    if (not runtime.is_file() or not platform_tools.executable(runtime, selected)
+            or sha(runtime) != manifest['runtimeSha256']):
         raise ValueError('Existing mod runtime is not the supported OpenGOAL version')
+    config = games.compatibility(ROOT, selected)
+    for name in platform_tools.runtime_libraries(config):
+        library = mod/name
+        reject_reparse(library)
+        if not library.is_file() or sha(library) != config['tools'][name]:
+            raise ValueError(f'Unsupported runtime library {name}. Reinstall the mod with the pinned tooling.')
     if backup is None or backup.exists():
         raise ValueError('Updating an installed mod requires a new --backup folder outside OpenGOAL')
     install_root = mod.parents[4]

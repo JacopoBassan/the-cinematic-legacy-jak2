@@ -5,7 +5,7 @@ https://jacopobassan.me
 
 Supported discs: PAL SCES-51608 and USA SCUS-97265 v2.01.
 
-1. Install vanilla Jak II using OpenGOAL tooling v0.3.9.
+1. Install vanilla Jak II using OpenGOAL tooling v0.4.2.
 2. Close the game. Open Features > Mods > Add from File in OpenGOAL Launcher
    and select the matching launcher ZIP.
 3. Wait for setup, then press Play.
@@ -25,3 +25,6 @@ Logs remain in OpenGOAL-Cinematic-Builds beside the OpenGOAL installation.
 Successful builds remove temporary assets; failed builds retain diagnostics.
 
 Use the published Mod Source for list images, author links and version updates.
+
+If you used older tooling, rebuild the vanilla game with v0.4.2 first.
+Keep the same mod entry when updating to retain your mod saves.

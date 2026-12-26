@@ -11,12 +11,11 @@ coefficient arrays. The builder generates those locally and produces exactly
 five FR3 files and one scoped GAME.CGO update. Generated payloads must not be
 published as source releases.
 
-The builder uses the official OpenGOAL **v0.3.9** toolchain for Windows x64
-or Apple Silicon macOS. Both platforms are supported. Intel Macs and Linux
-are unsupported.
+The builder uses official OpenGOAL **v0.4.2** on Windows x64, Linux x64 and
+Apple Silicon macOS. Intel Macs are unsupported.
 Compatibility profiles distinguish PAL SCES-51608 and USA SCUS-97265 v2.01 by
-the actual ELF and consumed archive hashes. PAL and USA native GAME archives
-are pinned separately, including their native territory settings. Other disc
+the actual ELF and consumed archive hashes. Native GAME archives are checked
+against the matching regional build and territory settings. Other disc
 revisions and tool releases are rejected until tested.
 
 The conversion preserves native eye IDs and live gaze/eyelid controls, Daxter's

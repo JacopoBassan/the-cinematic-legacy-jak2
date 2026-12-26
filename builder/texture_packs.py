@@ -20,7 +20,7 @@ class Fr3:
         packed = self.path.read_bytes()
         self.raw = zstandard.ZstdDecompressor().decompress(packed[8:])
         if (len(self.raw) != struct.unpack_from('<Q', packed)[0]
-                or self.raw[:2] != b'+\0' or self.raw[-2:] != b'+\0'):
+                or self.raw[:2] != b',\0' or self.raw[-2:] != b',\0'):
             raise ValueError(f'Unsupported FR3 format: {self.path.name}')
         self.data = memoryview(self.raw)
         self.cursor = 2

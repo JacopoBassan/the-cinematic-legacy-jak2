@@ -1,78 +1,81 @@
 {
   "platform": "linux-x64",
-  "openGoalVersion": "v0.3.9",
+  "openGoalVersion": "v0.4.2",
   "tools": {
-    "extractor": "9c3ed1520ada1f505a63227fbdced5fe57394301a58e4f375968010533054299",
-    "goalc": "2537523db5c5fac4c47dd97ea34f54c795d95bdfad0439a584844b2e1254ba42",
-    "gk": "dde06494a3c707f2d30adbe8394e1e76bc157b2096700b8bb6b010f2eaf24a13"
+    "extractor": "88232881f831aac96e1c9246e2bc52ae5e333a53e001ec3b6a11ea65ed249177",
+    "gk": "0fc5f3f62c3f955cbc3d07448f3160e28a11956f770d2177977ac71f2d33caea",
+    "goalc": "af1f1b385f54d947953747ed7fa48885e306aac4efbf994700fb0dfe9137c6b1",
+    "libavcodec.so.63": "caa086f65dd0acddc2d4d63e699897ab9fd93fd3552a3dedab3b1c12c046c099",
+    "libavformat.so.63": "b91c63242ccf4edf2684f49b0d50912195e01b446557b52fbc1c650dfd69a003",
+    "libavutil.so.61": "a9cb1e924cde698f5dbed0b3cbe1847ebea4985659376a4b3a68cfae6fbd9899"
   },
   "toolArchive": {
-    "url": "https://github.com/open-goal/jak-project/releases/download/v0.3.9/opengoal-linux-v0.3.9.tar.gz",
-    "sha256": "acacd03896e09902503fee2ac98e8cb72228cfd221d8ff96b3e88a98ada04ee1"
+    "url": "https://github.com/open-goal/jak-project/releases/download/v0.4.2/opengoal-linux-v0.4.2.tar.gz",
+    "sha256": "f4e5152795a7ef30c686a57dc4b48a115295c30e899bfee4c6d339455f55600e"
   },
   "pythonRuntime": {
     "version": "3.11.18",
     "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261026/cpython-3.11.18%2B20261026-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz",
     "sha256": "17c4978a36c496dc53c08899ef8dad1ad2734f6325f08d6033a1e66419e0af26"
   },
-  "validationStatus": "Linux x64 original input extraction and native archive fingerprints verified for the supported EU and USA revisions; cinematic conversion and gameplay are not validated",
+  "validationStatus": "Official v0.4.2 archive and source hashes verified. Native conversion and gameplay have not been retested.",
   "gameProfiles": {
     "jak2": {
       "SCES-51608": {
         "elfHash": 18188891052467821088,
-        "validation": "Official v0.3.9 Linux x64 original input extraction and required native archive compile passed; cinematic conversion and in-game behavior are not validated",
+        "validation": "Native archives are checked against a local build with the pinned v0.4.2 tools.",
         "inputs": {
-          "out/jak2/iso/GAME.CGO": "a8c829303340a1c572252e408f0730e2495d84505cdfcd94b3e34167fd9a6ad8"
+          "out/jak2/iso/GAME.CGO": "verify-native-rebuild"
         },
         "fr3Inputs": {
           "out/jak2/fr3/atollext.fr3": {
             "firstModel": "sig-lod0",
-            "sha256": "d34d92eeb656e3f46ee97f461c77c69427cfab2ffee87d607f901eb6172a456e"
+            "sha256": "b13350717ef0923dbc753bcffc8ed1de456cbef0fd074a396b3d1d825cd202d1"
           },
           "out/jak2/fr3/ctyasha.fr3": {
             "firstModel": "daxter-highres-lod0",
-            "sha256": "4a3ba7cd8136b478346a8f17582352292fe5d929bf01415fd9900eb94973b705"
+            "sha256": "923109308ced8b96b52454841a8299c8d4fb7b5bbc9e405544f4acd822d70095"
           },
           "out/jak2/fr3/GAME.fr3": {
             "firstModel": "collectables-bomb-blast-lod0",
-            "sha256": "4aba224d2b73249834476b2c25f5cfdf1ef4f6f0e9bdf33feb410e5c76654e69"
+            "sha256": "12c8ff1bde723c6aec037b6d67262eb2a97b5f01b9c1562a197ee312f127c332"
           },
           "out/jak2/fr3/stadblmp.fr3": {
             "firstModel": "youngsamos-highres-lod0",
-            "sha256": "b2eab602c7dee0967166e5e2e16f8de4406d8942c15594a27d3c96297c085b68"
+            "sha256": "59c24c8dfb60cb28d5fe5554783a5f53da86997a5c2e25a269f5ab5559128b38"
           },
           "out/jak2/fr3/underb.fr3": {
             "firstModel": "sig-lod0",
-            "sha256": "0e77407ae9a8ac6d23358bfa5384ee41ff3e47033dd20ba139087c59d4f93371"
+            "sha256": "cc4da1cddc122e4f6756f36a3295d79c1848012982e606caa48838a2fdb517c1"
           }
         }
       },
       "SCUS-97265": {
         "elfHash": 18445016742498932084,
-        "validation": "Official v0.3.9 Linux x64 original input extraction and required native archive compile passed; cinematic conversion and in-game behavior are not validated",
+        "validation": "Native archives are checked against a local build with the pinned v0.4.2 tools.",
         "inputs": {
-          "out/jak2/iso/GAME.CGO": "6a673c9cf1e7aee115e82be459b1348fd1981fef49086569aae67a2a64c4cc14"
+          "out/jak2/iso/GAME.CGO": "verify-native-rebuild"
         },
         "fr3Inputs": {
           "out/jak2/fr3/atollext.fr3": {
             "firstModel": "sig-lod0",
-            "sha256": "d34d92eeb656e3f46ee97f461c77c69427cfab2ffee87d607f901eb6172a456e"
+            "sha256": "b13350717ef0923dbc753bcffc8ed1de456cbef0fd074a396b3d1d825cd202d1"
           },
           "out/jak2/fr3/ctyasha.fr3": {
             "firstModel": "daxter-highres-lod0",
-            "sha256": "4a3ba7cd8136b478346a8f17582352292fe5d929bf01415fd9900eb94973b705"
+            "sha256": "923109308ced8b96b52454841a8299c8d4fb7b5bbc9e405544f4acd822d70095"
           },
           "out/jak2/fr3/GAME.fr3": {
             "firstModel": "collectables-bomb-blast-lod0",
-            "sha256": "4aba224d2b73249834476b2c25f5cfdf1ef4f6f0e9bdf33feb410e5c76654e69"
+            "sha256": "12c8ff1bde723c6aec037b6d67262eb2a97b5f01b9c1562a197ee312f127c332"
           },
           "out/jak2/fr3/stadblmp.fr3": {
             "firstModel": "youngsamos-highres-lod0",
-            "sha256": "b2eab602c7dee0967166e5e2e16f8de4406d8942c15594a27d3c96297c085b68"
+            "sha256": "59c24c8dfb60cb28d5fe5554783a5f53da86997a5c2e25a269f5ab5559128b38"
           },
           "out/jak2/fr3/underb.fr3": {
             "firstModel": "sig-lod0",
-            "sha256": "0e77407ae9a8ac6d23358bfa5384ee41ff3e47033dd20ba139087c59d4f93371"
+            "sha256": "cc4da1cddc122e4f6756f36a3295d79c1848012982e606caa48838a2fdb517c1"
           }
         }
       }

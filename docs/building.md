@@ -25,10 +25,10 @@ The suite runs asset-free checks for this game. Windows also runs 13 native file
 
 ## Local conversion
 
-Use an original supported Jak II installation and official tooling v0.3.9. Replace the bracketed paths below. Work and output directories must be new, separate, and outside the game installation.
+Use an original supported Jak II installation and official tooling v0.4.2. Replace the bracketed paths below. Work and output directories must be new, separate, and outside the game installation.
 
 ```sh
-python builder/jak2/build_release.py --game-data "<OpenGOAL>/active/jak2/data" --tools "<OpenGOAL>/versions/official/v0.3.9" --work "<new-work-directory>" --output "<new-payload-directory>"
+python builder/jak2/build_release.py --game-data "<OpenGOAL>/active/jak2/data" --tools "<OpenGOAL>/versions/official/v0.4.2" --work "<new-work-directory>" --output "<new-payload-directory>"
 ```
 
 The builder selects the native platform. `--platform windows-x64`, `--platform macos-arm64` or `--platform linux-x64` selects it explicitly. Run `python builder/jak2/build_release.py --help` for the supported options. Review [current verification](verification.md) before release.

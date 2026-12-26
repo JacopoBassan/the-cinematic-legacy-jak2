@@ -2,12 +2,18 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 import platform
 import sys
 
 ROOT = Path(__file__).resolve().parent
 PLATFORMS = ('windows-x64', 'macos-arm64', 'linux-x64')
+RUNTIME_LIBRARIES = {
+    'windows-x64': ('avcodec-63.dll', 'avformat-63.dll', 'avutil-61.dll'),
+    'macos-arm64': ('libavcodec.63.dylib', 'libavformat.63.dylib', 'libavutil.61.dylib'),
+    'linux-x64': ('libavcodec.so.63', 'libavformat.so.63', 'libavutil.so.61'),
+}
 
 
 def goos_path(path):
@@ -59,6 +65,24 @@ def tool_path(tools, name, config):
     if target not in PLATFORMS:
         raise ValueError('Unsupported native tool platform')
     return Path(tools)/(name+'.exe' if target == 'windows-x64' else name)
+
+
+def runtime_libraries(config):
+    """Validate the entire native tool set before selecting or publishing any files."""
+    target = config.get('platform', 'windows-x64')
+    binaries = {tool_path(Path(), name, config).name for name in ('gk', 'goalc', 'extractor')}
+    supplied = set(config['tools'])
+    if config['openGoalVersion'] != 'v0.4.2' and supplied <= binaries:
+        # Older self-contained runtimes have no companion libraries.
+        return ()
+    libraries = RUNTIME_LIBRARIES[target]
+    if supplied != binaries.union(libraries):
+        raise ValueError(f'Incomplete or unsupported OpenGOAL tool and library pins for {target}')
+    return libraries
+
+
+def executable(path, config):
+    return config.get('platform', 'windows-x64') == 'windows-x64' or os.access(path, os.X_OK)
 
 
 def compiler_options(config):

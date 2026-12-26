@@ -27,6 +27,7 @@ import tarfile
 import tempfile
 import time
 
+RUNTIME_LIBRARIES = ('libavcodec.so.63', 'libavformat.so.63', 'libavutil.so.61')
 FORBIDDEN = {'.fr3', '.cgo', '.dgo', '.glb', '.gltf', '.go', '.iso', '.o',
              '.gc', '.asm', '.sav', '.blend'}
 BOOTSTRAP = """
@@ -55,7 +56,8 @@ assert selected['game'] == sys.argv[3] and selected['platform'] == 'linux-x64'
 assert platform_tools.host_platform() == 'linux-x64'
 config = games.compatibility(source, selected)
 assert config['platform'] == 'linux-x64'
-assert config['tools'] and set(config['tools']) == {'extractor', 'goalc', 'gk'}
+libraries = platform_tools.runtime_libraries(config)
+assert len(libraries) == 3 and set(config['tools']) == {'extractor', 'goalc', 'gk', *libraries}
 python_root = (source.parent / 'python').resolve()
 libpython_origins = set()
 for mapping in Path('/proc/self/maps').read_text().splitlines():
@@ -259,6 +261,12 @@ def verify_archive(archive, destination, expected_game):
     require(manifest['dependencies'] == requirements, 'Dependency pins differ from the bundle source')
     profile = read_json(source/'platforms/linux-x64.json')
     require(manifest['pythonRuntime'] == profile['pythonRuntime'], 'Python runtime pin mismatch')
+    require(manifest['openGoalVersion'] == profile['openGoalVersion'], 'OpenGOAL tooling pin mismatch')
+    require(set(profile['tools']) == {'extractor', 'goalc', 'gk', *RUNTIME_LIBRARIES},
+            'Linux profile must pin the three tools and all three FFmpeg libraries')
+    for name, digest in profile['tools'].items():
+        require(len(digest) == 64 and all(c in '0123456789abcdef' for c in digest),
+                'Invalid SHA-256 pin for ' + name)
     python = destination/'.builder/python/bin/python3.11'
     with python.open('rb') as stream:
         header = stream.read(20)
@@ -300,7 +308,11 @@ class Fixture:
         for name in ('gk', 'goalc', 'extractor'):
             (self.tools/name).write_bytes(runtime + name.encode())
             (self.tools/name).chmod(0o755)
-        shutil.copy2(self.tools/'gk', self.mod/'gk')
+        for name in RUNTIME_LIBRARIES:
+            (self.tools/name).write_bytes(runtime + name.encode())
+            (self.tools/name).chmod(0o644)
+        for name in ('gk', *RUNTIME_LIBRARIES):
+            shutil.copy2(self.tools/name, self.mod/name)
         (self.mod/'settings/saves').mkdir(parents=True)
         (self.mod/'settings/saves/slot.bin').write_bytes(b'Synthetic saved progress\n')
         self.entries = []
@@ -351,7 +363,7 @@ def check_first_install(root, package, python, selected, env):
     # The package's launcher-owned source and the synthetic save remain in place.
     # Remove only this fixture's prior generated runtime/data/metadata.
     shutil.rmtree(fixture.mod/'data')
-    for name in ('gk', '_metadata.json', 'thumbnail.png', 'CREDITS.txt', 'cinematic-release.json'):
+    for name in ('gk', *RUNTIME_LIBRARIES, '_metadata.json', 'thumbnail.png', 'CREDITS.txt', 'cinematic-release.json'):
         (fixture.mod/name).unlink()
     old = snapshot(fixture.mod)
     for folder in selected['runtimeFolders']:
@@ -371,8 +383,8 @@ def check_first_install(root, package, python, selected, env):
             'Installer wrote outside the selected drive folder')
     for entry in fixture.entries:
         require(sha(fixture.mod/entry['path']) == entry['sha256'], 'First-install payload mismatch')
-    require(sha(fixture.mod/'gk') == fixture.config['tools']['gk'], 'First-install runtime mismatch')
-    require((fixture.mod/'goalc').is_file(), 'First install did not publish the compiler')
+    for name in ('gk', 'goalc', *RUNTIME_LIBRARIES):
+        require(sha(fixture.mod/name) == fixture.config['tools'][name], 'First-install mismatch for ' + name)
     require(all((fixture.mod/name).stat().st_mode & 0o111 for name in ('gk', 'goalc')),
             'First install lost native tool executable modes')
     require(sha(fixture.mod/'settings/saves/slot.bin') == old['settings/saves/slot.bin'],
@@ -394,7 +406,7 @@ def check_update(root, package, python, selected, env):
     run(fixture.args(python), env)
     for entry in fixture.entries:
         require(sha(fixture.mod/entry['path']) == entry['sha256'], 'Published payload mismatch')
-    for name in ('gk', 'settings/saves/slot.bin'):
+    for name in ('gk', *RUNTIME_LIBRARIES, 'settings/saves/slot.bin'):
         require(sha(fixture.mod/name) == old[name], 'Update changed runtime or save')
     records = read_json(fixture.backup/'rollback.json')['files']
     for record in records:
@@ -423,6 +435,16 @@ def check_rejections(root, package, python, selected, env):
     run(command(python, fixture.source, INSTALL, fixture.payload, wrong_mod, fixture.backup),
         env, success=False, contains='Destination')
     require(not list(wrong_mod.iterdir()) and not fixture.backup.exists(), 'Wrong-game path was changed')
+    for name in RUNTIME_LIBRARIES:
+        library = fixture.mod/name
+        library.write_bytes(b'changed runtime library')
+        damaged = snapshot(fixture.mod)
+        run(fixture.args(python), env, success=False, contains=name)
+        require(snapshot(fixture.mod) == damaged and not fixture.backup.exists(),
+                'Changed runtime library caused a partial update')
+        no_transaction(fixture)
+        shutil.copy2(fixture.tools/name, library)
+    require(snapshot(fixture.mod) == before, 'Library fixture restoration failed')
     # A real native process named gk must prevent an otherwise valid update.
     running = root/'gk'
     shutil.copyfile('/bin/sleep', running)
@@ -457,7 +479,7 @@ def check_marker_cancellation(root, package, python, selected, env, *, foreign=F
     fixture = Fixture(root/name, package, selected)
     if first_install:
         shutil.rmtree(fixture.mod/'data')
-        for existing in ('gk', '_metadata.json', 'thumbnail.png', 'CREDITS.txt', 'cinematic-release.json'):
+        for existing in ('gk', *RUNTIME_LIBRARIES, '_metadata.json', 'thumbnail.png', 'CREDITS.txt', 'cinematic-release.json'):
             (fixture.mod/existing).unlink()
         for folder in selected['runtimeFolders']:
             target = fixture.data/folder/'synthetic-input.txt'
@@ -665,7 +687,7 @@ def check(archive, output, expected_game=None):
             check_update(root, package, python, selected, env)
             receipt['checks'].append('synthetic-update-backup-save-preservation')
             check_rejections(root, package, python, selected, env)
-            receipt['checks'].append('wrong-game-and-native-running-gk-refusal')
+            receipt['checks'].append('wrong-game-changed-library-and-native-running-gk-refusal')
             check_cancellation(root, package, python, selected, env)
             receipt['checks'].append('native-sigterm-child-stop-rollback-cleanup-retry')
             check_marker_cancellation(root, package, python, selected, env)

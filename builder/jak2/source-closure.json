@@ -15,6 +15,7 @@
     "stages/dax_effects.py",
     "stages/fix_faces.py",
     "stages/npc_builder.py",
+    "native_archives.py",
     "native_io.py",
     "jak2/build_release.py",
     "jak2/compatibility.json",

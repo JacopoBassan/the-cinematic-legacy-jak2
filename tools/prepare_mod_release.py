@@ -62,14 +62,14 @@ def prepare(inputs,output,version=None):
                         bytes=(output/'metadata.json').stat().st_size))
     commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()
     manifest=dict(schemaVersion=1,game=game,version=version,repository=config['repository'],
-                  sourceCommit=commit,openGoalVersion='v0.3.9',gameAssetsIncluded=False,files=records)
+                  sourceCommit=commit,openGoalVersion=config['openGoalVersion'],gameAssetsIncluded=False,files=records)
     (output/'release-manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
     names=[record['filename'] for record in records]+['release-manifest.json']
     (output/'SHA256SUMS.txt').write_text(''.join(shared.file_sha(output/name)+'  '+name+'\n' for name in names))
     base='https://github.com/'+config['repository']
     notes=(f"{config['displayName']} {version}\n\n{config['description']}\n\n"
            f"{config['releaseNotes']}\n\n"
-           'Windows x64, Apple Silicon macOS, and Linux x64. Requires OpenGOAL v0.3.9 and a supported EU or USA game installation. '
+           f"Windows x64, Apple Silicon macOS, and Linux x64. Requires OpenGOAL {config['openGoalVersion']} and a supported EU or USA game installation. "
            +('Jak 1 also requires vanilla Jak II in the same launcher. ' if game=='jak1' else '')+
            '\n\nDownload the Windows ZIP, Mac TAR.GZ, or Linux TAR.GZ. In OpenGOAL Launcher, select the game and open Features > Mods > Add from File. '
            'The installer builds the models from your own installed games. No game models or textures are included. Mod saves are separate from vanilla saves.\n\n'

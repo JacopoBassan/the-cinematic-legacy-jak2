@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import shutil
 import signal
+import stat
 import sys
 import tempfile
 import uuid
@@ -36,10 +37,13 @@ def locations(mod, iso, game_config=None):
 
 def select_tools(root, config):
     """Prefer the installed pinned release, with exact hashes in either location."""
+    libraries = platform_tools.runtime_libraries(config)
     candidates = (root/'versions/official'/config['openGoalVersion'], root/'active/bin')
     for folder in candidates:
         installer.reject_reparse(folder)
-        if all((folder/name).is_file() and builder.sha(folder/name) == digest
+        if all((folder/name).is_file()
+               and (name in libraries or platform_tools.executable(folder/name, config))
+               and builder.sha(folder/name) == digest
                for name, digest in config['tools'].items()):
             return folder
     raise ValueError(f"Install OpenGOAL tooling {config['openGoalVersion']} through Launcher Settings > Versions. "
@@ -61,16 +65,40 @@ def runtime_sources(data, source, selected):
     return folders
 
 
+def bundle_root(mod):
+    """Keep long package entries readable even with Windows MAX_PATH enabled."""
+    if os.name != 'nt':
+        return mod
+    root = os.path.abspath(mod)
+    if root.startswith('\\\\?\\'):
+        return Path(root)
+    if root.startswith('\\\\'):
+        return Path('\\\\?\\UNC\\' + root[2:])
+    return Path('\\\\?\\' + root)
+
+
+def read_bundle_file(root, name, reader):
+    try:
+        path = games.relative_file(root, name)
+        installer.reject_reparse(path)
+        if not stat.S_ISREG(path.stat().st_mode):
+            raise ValueError(f'Launcher package entry is not a regular file: {name}.')
+        return reader(path)
+    except FileNotFoundError as error:
+        raise ValueError(f'Launcher package file missing: {name}. Re-import the complete archive.') from error
+    except OSError as error:
+        raise ValueError(f'Cannot read launcher package file: {name}. {error.strerror}') from error
+
+
 def verify_bundle(mod, selected):
-    manifest = json.loads((mod/'bundle-manifest.json').read_text())
+    root = bundle_root(mod)
+    manifest = json.loads(read_bundle_file(root, 'bundle-manifest.json', Path.read_text))
     if manifest.get('schemaVersion') != 1 or manifest.get('gameAssetsIncluded') is not False:
         raise ValueError('Unsupported launcher bundle manifest.')
     if manifest.get('game') != selected['game']:
         raise ValueError('This launcher package belongs to a different game.')
     for name, digest in manifest['files'].items():
-        path = games.relative_file(mod, name)
-        installer.reject_reparse(path)
-        if not path.is_file() or builder.sha(path) != digest:
+        if read_bundle_file(root, name, builder.sha) != digest:
             raise ValueError(f'Launcher package checksum failed: {name}. Re-import the complete archive.')
     source = '.builder/source/'
     required = {source+'launcher_install.py', source+'game-config.json', source+'game_config.py',
@@ -121,7 +149,8 @@ def _install_generated(payload, mod, data, tools, job, game_config=None, build_m
     runtime_name = platform_tools.tool_path(mod, 'gk', config).name
     compiler_name = platform_tools.tool_path(mod, 'goalc', config).name
     installer.require_game_closed()
-    names = ['data', compiler_name, *installer.METADATA_FILES, runtime_name]
+    libraries = platform_tools.runtime_libraries(config)
+    names = ['data', compiler_name, *libraries, *installer.METADATA_FILES, runtime_name]
     for name in names:
         installer.reject_reparse(mod/name)
     if (mod/runtime_name).exists():
@@ -147,8 +176,12 @@ def _install_generated(payload, mod, data, tools, job, game_config=None, build_m
         source = build_source_data(data, tools)
         for name, folder in runtime_sources(data, source, selected).items():
             shutil.copytree(folder, stage/'data'/name)
-        for name in (runtime_name, compiler_name):
+        for name in (runtime_name, compiler_name, *libraries):
             shutil.copy2(tools/name, stage/name)
+            if name not in libraries and not platform_tools.executable(stage/name, config):
+                raise ValueError(f'Staged OpenGOAL tool is not executable: {name}')
+            if builder.sha(stage/name) != config['tools'][name]:
+                raise ValueError(f'Staged tool or library mismatch: {name}')
         for entry in manifest['files']:
             target = stage/entry['path']
             target.parent.mkdir(parents=True, exist_ok=True)

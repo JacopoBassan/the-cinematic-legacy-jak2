@@ -1,6 +1,10 @@
 # Jak II verification
 
-The mod targets Windows x64, [Apple Silicon macOS](macos.md) and [Linux x64](linux.md) with official OpenGOAL **v0.3.9**. Launcher installs and updates were checked on Apple Silicon with [v2.12.0](https://github.com/JacopoBassan/the-cinematic-legacy/issues/1). Intel Macs are unsupported.
+The mod targets Windows x64, [Apple Silicon macOS](macos.md) and [Linux x64](linux.md) with official OpenGOAL **v0.4.2**. Earlier Launcher installs and updates were checked on Apple Silicon with [v2.12.0](https://github.com/JacopoBassan/the-cinematic-legacy/issues/1). Intel Macs are unsupported.
+
+## OpenGOAL v0.4.2
+
+The Windows PAL compatibility build ran in game through idle, jumping, landing and attacking. The installer checks the runtime libraries and the new graphics format. The Windows path fix keeps license checksum checks in place. The earlier regional and platform results below refer to the tooling used for each check.
 
 ## Daxter’s eyes and mouth
 

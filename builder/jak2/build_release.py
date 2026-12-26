@@ -23,8 +23,11 @@ HERE = Path(__file__).resolve().parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 import platform_tools
+import native_archives
 from texture_packs import Fr3, apply_texture_changes, has_replacements, replacement_folder, texture_changes
 GAME = 'jak2'
+# Sorted names and SHA-256 values of the 29 static objects in the native GAME.
+STATIC_OBJECTS = {'GAME.CGO': 'a5e3d0057ead0bccf8c6d93e83c879eb18697ba624bdff3c21ef32c125601595'}
 FR3_FILES = ('GAME.fr3', 'atollext.fr3', 'underb.fr3', 'ctyasha.fr3', 'stadblmp.fr3')
 ARCHIVES = ('CGO/KERNEL.CGO', 'CGO/GAME.CGO', 'CGO/COMMON.CGO',
             'DGO/HIPHOG.DGO', 'DGO/ATE.DGO', 'DGO/UNB.DGO',
@@ -63,7 +66,7 @@ def fr3_asset_hash(path, first_model, normalize_envmaps=False):
     if len(packed) < 10:
         raise ValueError('Truncated graphics input')
     raw = zstandard.ZstdDecompressor().decompress(packed[8:])
-    if len(raw) != struct.unpack_from('<Q', packed)[0] or raw[:2] != b'+\0' or raw[-2:] != b'+\0':
+    if len(raw) != struct.unpack_from('<Q', packed)[0] or raw[:2] != b',\0' or raw[-2:] != b',\0':
         raise ValueError('Unsupported graphics format')
     cursor = 2
     def number():
@@ -154,7 +157,7 @@ def regional_config(data, config):
 
 def preflight(data, tools, config, *, allow_texture_pack=False):
     data, tools = Path(data).resolve(), Path(tools).resolve()
-    if config.get('game') != GAME or config.get('openGoalVersion') not in ('v0.3.8', 'v0.3.9'):
+    if config.get('game') != GAME or config.get('openGoalVersion') != 'v0.4.2':
         raise ValueError('This builder requires a pinned, validated Jak II release definition')
     if sys.flags.optimize or sys.version_info < (3, 11):
         raise ValueError('Python 3.11 or newer without -O is required')
@@ -176,7 +179,10 @@ def preflight(data, tools, config, *, allow_texture_pack=False):
     for name, expected in selected.get('source', {}).items():
         require_hash(source / name, expected)
     for name, expected in selected['inputs'].items():
-        require_hash(input_path(data, disc, name), expected)
+        if expected == native_archives.REBUILD:
+            native_archives.verify_static(data, source, GAME, name, STATIC_OBJECTS)
+        else:
+            require_hash(input_path(data, disc, name), expected)
     mismatches = {}
     can_check_pack = allow_texture_pack and has_replacements(replacement_folder(data, GAME))
     for name, expected in selected['fr3Inputs'].items():
@@ -337,6 +343,8 @@ def build(data, tools, work, output, config):
     for folder, expected in config['sourceTrees'].items():
         if tree_hash(project / folder) != expected:
             raise ValueError('Source changed during build preparation')
+    territory = config['regionalProfiles'][config['selectedSerial']]['territory']
+    native_code = native_archives.rebuild(data, project, tools, work, env, config, territory, STATIC_OBJECTS, run)
     native_files, pack_changes = stock_graphics(data, original_disc, tools, project, work, env, config)
     extract(disc, tools, project, ARCHIVES,
             [Path(x).name for x in ARCHIVES if x.startswith('DGO/')], work, env, work / '01-native-extraction.log', config)
@@ -392,12 +400,11 @@ def build(data, tools, work, output, config):
     # Compile native prerequisites, then the generated helper in the same type
     # environment. Insert it after native eye.o without rewriting other objects.
     helper = work / 'npc-ready/cinematic-eyes.gc'
-    territory = config['regionalProfiles'][config['selectedSerial']]['territory']
     command = '(begin (seval (set! *default-territory* ' + str(territory) + ')) (make "$OUT/obj/foreground.o") (make "$OUT/obj/texture-anim.o") (make "$OUT/obj/process-drawable.o") (make "$OUT/obj/eye.o") (asm-file ' + platform_tools.goos_path(helper) + ' :color :write))'
     run([platform_tools.tool_path(tools, 'goalc', config), '--game', GAME, '--proj-path', project, '--disable-ansi',
          '--port', '8282', '--debug-port', '8229', *platform_tools.compiler_options(config), '--cmd', command], work / '16-compile.log', env, project)
     from jak2.patch_archive import assemble
-    archive_report = assemble(data / 'out/jak2/iso/GAME.CGO', project / 'out/jak2/obj', work / 'GAME-cinematic.CGO')
+    archive_report = assemble(native_code['GAME.CGO'], project / 'out/jak2/obj', work / 'GAME-cinematic.CGO')
     return package_payload(data, tools, work, output, config, archive_report, pack_changes)
 
 
@@ -431,6 +438,7 @@ def package_payload(data, tools, work, output, config, archive_report, pack_chan
     (output / 'archive-validation.json').write_text(json.dumps(archive_report, indent=2) + '\n', encoding='utf-8')
     shutil.copy2(work / 'payload-validation.json', output / 'validation.json')
     (output / 'DO-NOT-PUBLISH.txt').write_text('Locally generated game assets. Distribute only the asset-free builder package.\n', encoding='utf-8')
+    native_archives.verify_unchanged(data, config)
     if preflight(data, tools, config, allow_texture_pack=True)['graphicsMismatches'] != config['graphicsMismatches']:
         raise ValueError('Active game graphics changed during installation. Retry the build.')
     temporary = output / 'manifest.json.new'

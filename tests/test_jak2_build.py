@@ -19,6 +19,46 @@ from jak2 import build_release as builder
 from jak2 import cinematic_eyes as eyes
 
 
+class NativeArchiveTests(unittest.TestCase):
+    def test_static_objects_are_pinned_and_other_paths_cannot_defer(self):
+        import hashlib
+        import native_archives as native
+        with tempfile.TemporaryDirectory() as tmp:
+            data = Path(tmp)
+            game = 'jak2'
+            manifest = data/'goal_src'/game/'dgos/game.gd'
+            manifest.parent.mkdir(parents=True)
+            manifest.write_text('("GAME.CGO" ("one.o" "two.go"))')
+            name = f'out/{game}/iso/GAME.CGO'
+            archive = data/name
+            archive.parent.mkdir(parents=True)
+            record = struct.pack('<I60s', 4, b'object')
+            header = struct.pack('<I60s', 2, b'GAME.CGO')
+            prefix = header + record + b'code'.ljust(16, b'\0') + record
+            archive.write_bytes(prefix + b'data'.ljust(16, b'\0'))
+            sha = hashlib.sha256(b'data').hexdigest().encode()
+            pins = {'GAME.CGO': hashlib.sha256(b'two.go\0'+sha+b'\n').hexdigest()}
+            native.verify_static(data, data, game, name, pins)
+            with self.assertRaisesRegex(ValueError, 'Unsupported native compile input'):
+                native.verify_static(data, data, game, 'iso_data/changed', pins)
+            archive.write_bytes(prefix + b'edit'.ljust(16, b'\0'))
+            with self.assertRaisesRegex(ValueError, 'modified vanilla'):
+                native.verify_static(data, data, game, name, pins)
+
+    def test_native_digest_required_after_rebuild(self):
+        import hashlib
+        import native_archives as native
+        with tempfile.TemporaryDirectory() as tmp:
+            data = Path(tmp)
+            archive = data/'GAME.CGO'
+            archive.write_bytes(b'correct')
+            config = {'checkedNativeDigests': {archive.name: hashlib.sha256(b'correct').hexdigest()}}
+            native.verify_unchanged(data, config)
+            archive.write_bytes(b'changed')
+            with self.assertRaisesRegex(ValueError, 'changed during conversion'):
+                native.verify_unchanged(data, config)
+
+
 class CinematicEyeBlinkTests(unittest.TestCase):
     @staticmethod
     def native_closure(lid, blink):
@@ -112,7 +152,7 @@ class PortableBuildTests(unittest.TestCase):
         (self.disc / 'buildinfo.json').write_text('[{"serial":"SCES-51608"}]')
         (self.disc / 'GAME.CGO').write_bytes(b'original-disc-archive')
         (self.tools / 'gk.exe').write_bytes(b'pinned-tool')
-        self.config = dict(game='jak2', openGoalVersion='v0.3.8',
+        self.config = dict(game='jak2', openGoalVersion='v0.4.2',
                            supportedSerials=['SCES-51608', 'SCUS-97265'],
                            regionalProfiles={'SCES-51608': {}, 'SCUS-97265': {}},
                            tools={'gk.exe': builder.sha(self.tools / 'gk.exe')},
@@ -193,7 +233,7 @@ class PortableBuildTests(unittest.TestCase):
         name = b'example-lod0'
         # Empty texture table, native unused Hfrag bytes, one Merc record.
         def raw(padding, model):
-            return b'+\0' + struct.pack('<QQQ', 0, 0, 0) + padding + struct.pack('<QQ', 1, len(name)) + name + model + b'+\0'
+            return b',\0' + struct.pack('<QQQ', 0, 0, 0) + padding + struct.pack('<QQ', 1, len(name)) + name + model + b',\0'
         path = self.root / 'source.fr3'
         def fingerprint(padding, model):
             value = raw(padding, model)
@@ -280,7 +320,7 @@ class PortableBuildTests(unittest.TestCase):
         native_records = [record('jakbsmall-eyebrow', 11, ['GAME', 'PRI']),
                           record('skin', 17, ['GAME'])]
         donor = record('donor-extra', 19, ['donor'])
-        header = b'+\0' + struct.pack('<QQ', 0, 0)
+        header = b',\0' + struct.pack('<QQ', 0, 0)
         tail = b'geometry-and-native-morph-sentinel'
         def save(path, records):
             raw = header + struct.pack('<Q', len(records)) + b''.join(records) + tail
@@ -309,8 +349,8 @@ class PortableBuildTests(unittest.TestCase):
         def fingerprint(color):
             index = (struct.pack('<QHHIQ', 1, 1, 1, 123, 1) + b'\0'
                      + bytes([color]) * 1024 + struct.pack('<QQQ', 0, 0, 0))
-            raw = (b'+\0' + struct.pack('<QQ', 0, 0) + index + b'unused-padding'
-                   + struct.pack('<QQ', 1, len(name)) + name + b'geometry+\0')
+            raw = (b',\0' + struct.pack('<QQ', 0, 0) + index + b'unused-padding'
+                   + struct.pack('<QQ', 1, len(name)) + name + b'geometry,\0')
             path.write_bytes(struct.pack('<Q', len(raw)) + zstandard.ZstdCompressor().compress(raw))
             return builder.fr3_asset_hash(path, name.decode())
         self.assertNotEqual(fingerprint(7), fingerprint(8))

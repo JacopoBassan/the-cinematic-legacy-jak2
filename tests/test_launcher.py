@@ -38,6 +38,16 @@ class LauncherTests(unittest.TestCase):
         self.closed=patch.object(installer,'require_game_closed');self.closed.start()
         self.source=self.root/'source';self.source.mkdir()
         selected=adapter.selected_config()
+        pins = adapter.games.compatibility(adapter.builder.ROOT, selected)
+        for file in pins['tools']:
+            (self.tools/file).write_bytes(file.encode())
+        pins['tools'] = {file: sha(self.tools/file) for file in pins['tools']}
+        fixture_path = self.source/selected['compatibilityFile']
+        fixture_path.parent.mkdir(exist_ok=True, parents=True)
+        fixture_path.write_text(json.dumps(pins))
+        config_pin = patch.object(adapter.builder, 'ROOT', self.source)
+        config_pin.start()
+        self.addCleanup(config_pin.stop)
         (self.source/'game-config.json').write_text(json.dumps(selected))
         if selected.get('donorGame'):
             donor = self.root/'OpenGOAL/active'/selected['donorGame']/'data/iso_data'/selected['donorGame']
@@ -100,6 +110,10 @@ class LauncherTests(unittest.TestCase):
         (self.mod/'_metadata.json').write_text(json.dumps(previous))
         adapter.install_generated(self.payload,self.mod,self.data,self.tools,self.job)
         self.assertEqual((self.mod/'extractor.exe').read_bytes(),b'adapter')
+        libraries = ('avcodec-63.dll', 'avformat-63.dll', 'avutil-61.dll')
+        self.assertEqual({p.name for p in self.mod.glob('*.dll')}, set(libraries))
+        for name in libraries:
+            self.assertEqual(sha(self.mod/name), sha(self.tools/name))
         self.assert_current_metadata(previous)
         self.assertEqual((self.mod/f'data/out/{GAME}/fr3/GAME.fr3').read_bytes(),b'generated locally')
         self.assertEqual((self.data/f'out/{GAME}/fr3/base.bin').read_bytes(),b'original runtime bytes')
@@ -172,7 +186,8 @@ class LauncherTests(unittest.TestCase):
         self.assert_current_metadata(previous)
 
     def test_late_first_install_failure_restores_every_publication_target(self):
-        names = ('_metadata.json', 'cinematic-release.json', 'thumbnail.png', 'CREDITS.txt', 'goalc.exe')
+        names = ('_metadata.json', 'cinematic-release.json', 'thumbnail.png', 'CREDITS.txt', 'goalc.exe',
+                 'avcodec-63.dll', 'avformat-63.dll', 'avutil-61.dll')
         for name in names:
             (self.mod/name).write_bytes(('original '+name).encode())
         before = {name: (self.mod/name).read_bytes() for name in names}
@@ -429,8 +444,38 @@ class Fixture {
             if child.stdout: child.stdout.close()
             if child.stderr: child.stderr.close()
 
+    def test_corrupt_runtime_library_rejected_before_publication(self):
+        dlls = sorted(self.tools.glob('*.dll'))
+        self.assertEqual(len(dlls), 3)
+        for dll in dlls:
+            with self.subTest(dll=dll.name):
+                original = dll.read_bytes()
+                dll.write_bytes(b'changed')
+                with self.assertRaisesRegex(ValueError, 'Staged tool or library mismatch'):
+                    adapter.install_generated(self.payload, self.mod, self.data, self.tools, self.job)
+                self.assertFalse((self.mod/'gk.exe').exists())
+                self.assertFalse((self.mod/'data').exists())
+                self.assertFalse(any(self.mod.glob('*.dll')))
+                dll.write_bytes(original)
+
+    def test_modified_installed_library_rejected_before_update(self):
+        (self.mod / 'gk.exe').write_bytes(b'gk.exe')
+        for dll in self.tools.glob('*.dll'):
+            (self.mod/dll.name).write_bytes(dll.read_bytes())
+        for dll in self.mod.glob('*.dll'):
+            with self.subTest(dll=dll.name):
+                original = dll.read_bytes()
+                dll.write_bytes(b'changed')
+                with self.assertRaisesRegex(ValueError, 'Unsupported runtime library'):
+                    adapter.install_generated(self.payload, self.mod, self.data, self.tools, self.job)
+                self.assertEqual(dll.read_bytes(), b'changed')
+                self.assertFalse((self.job/'previous-release').exists())
+                dll.write_bytes(original)
+
     def test_existing_install_uses_transactional_updater(self):
         (self.mod/'gk.exe').write_bytes(b'gk.exe')
+        for library in self.tools.glob('*.dll'):
+            (self.mod/library.name).write_bytes(library.read_bytes())
         previous=self.stale_catalog()
         (self.mod/'_metadata.json').write_text(json.dumps(previous))
         (self.mod/'saved-progress.bin').write_bytes(b'untouched progress')
@@ -441,6 +486,8 @@ class Fixture {
 
     def test_update_failure_restores_exact_catalog_and_progress(self):
         (self.mod/'gk.exe').write_bytes(b'gk.exe')
+        for library in self.tools.glob('*.dll'):
+            (self.mod/library.name).write_bytes(library.read_bytes())
         before=(json.dumps(self.stale_catalog(),indent=3)+'\n').encode()
         (self.mod/'_metadata.json').write_bytes(before)
         (self.mod/'saved-progress.bin').write_bytes(b'untouched progress')
