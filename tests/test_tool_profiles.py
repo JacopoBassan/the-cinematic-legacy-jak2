@@ -21,7 +21,7 @@ class ProfileTests(unittest.TestCase):
         self.addCleanup(profiles.reviewed.cache_clear)
         scratch = tempfile.TemporaryDirectory()
         self.addCleanup(scratch.cleanup)
-        self.root = Path(scratch.name)
+        self.root = Path(scratch.name).resolve()
         self.official = self.root/'versions/official'
         self.active = self.root/'active/bin'
         self.active.mkdir(parents=True)
