@@ -35,7 +35,7 @@ def verify_unchanged(data, config):
 def static_inputs(archive, manifest, expected):
     """Object names come from the pinned .gd, never from installed file headers."""
     entries = re.findall(r'"([^"]+\.(?:go|o))"', re.sub(r';.*', '', manifest.read_text()))
-    error = f'Unsupported or modified vanilla archive: {archive.name}. Rebuild vanilla with OpenGOAL v0.4.2.'
+    error = f'Unsupported or modified vanilla archive: {archive.name}. Rebuild vanilla with the selected supported OpenGOAL tooling.'
     if not archive.is_file():
         raise ValueError(error)
     raw = archive.read_bytes()
@@ -105,7 +105,7 @@ def rebuild(data, source, tools, work, env, config, territory, pins, run):
             contents = compiled.read_bytes()
             if contents != references[archive].read_bytes():
                 raise ValueError(f'Native {archive} differs from a fresh {game} build. '
-                                 'Rebuild vanilla with OpenGOAL v0.4.2 before retrying.')
+                                 'Rebuild vanilla with the selected supported OpenGOAL tooling before retrying.')
             dest = work/('native-' + archive)
             compiled.rename(dest)
             references[archive] = dest

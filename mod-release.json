@@ -4,7 +4,11 @@
   "displayName": "Jak II: The Cinematic Legacy",
   "description": "Cinematic character models in Jak II gameplay",
   "repository": "JacopoBassan/the-cinematic-legacy-jak2",
-  "version": "0.3.11",
-  "openGoalVersion": "v0.4.2",
-  "releaseNotes": "Updates to OpenGOAL v0.4.2 and fixes a Windows setup error when a license file has a long path. Rebuild the vanilla game with v0.4.2 before updating the mod."
+  "version": "0.3.12",
+  "openGoalVersion": "v0.4.3",
+  "supportedOpenGoalVersions": [
+    "v0.4.3",
+    "v0.4.2"
+  ],
+  "releaseNotes": "Adds OpenGOAL v0.4.3 support and keeps v0.4.2 working. The installer can now recognize approved v0.4.x patches without a new mod release. If you used tooling older than v0.4.2, rebuild the vanilla game before updating the mod."
 }

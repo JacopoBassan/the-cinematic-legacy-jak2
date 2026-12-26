@@ -257,7 +257,7 @@ class InstallerBoundaryTests(unittest.TestCase):
             with self.subTest(platform=platform):
                 selected = dict(games.default_config(), platform=platform)
                 config = games.compatibility(adapter.builder.ROOT, selected)
-                self.assertEqual(config['openGoalVersion'], 'v0.4.2')
+                self.assertEqual(config['openGoalVersion'], 'v0.4.3')
                 self.assertEqual(adapter.platform_tools.runtime_libraries(config), names)
                 # A partially populated or empty set of library pins must never pass.
                 for missing in [(n,) for n in names] + [names]:

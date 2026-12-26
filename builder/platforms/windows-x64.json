@@ -1,8 +1,8 @@
 {
   "platform": "windows-x64",
   "toolArchive": {
-    "url": "https://github.com/open-goal/jak-project/releases/download/v0.4.2/opengoal-windows-v0.4.2.zip",
-    "sha256": "97a4e347ce0d31cfff5fc32fa14c8fdfc8583eb288ac937040e10b5df777036c"
+    "sha256": "633a83ad36ee523ddb0173c5746028a6e18155decbcde0f4997a11548163a032",
+    "url": "https://github.com/open-goal/jak-project/releases/download/v0.4.3/opengoal-windows-v0.4.3.zip"
   },
   "pythonRuntime": {
     "version": "3.11.18",

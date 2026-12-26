@@ -1,6 +1,12 @@
 # Jak II verification
 
-The mod targets Windows x64, [Apple Silicon macOS](macos.md) and [Linux x64](linux.md) with official OpenGOAL **v0.4.2**. Earlier Launcher installs and updates were checked on Apple Silicon with [v2.12.0](https://github.com/JacopoBassan/the-cinematic-legacy/issues/1). Intel Macs are unsupported.
+The mod targets Windows x64, [Apple Silicon macOS](macos.md) and [Linux x64](linux.md) with official OpenGOAL **v0.4.3** or **v0.4.2**. Earlier Launcher installs and updates were checked on Apple Silicon with [v2.12.0](https://github.com/JacopoBassan/the-cinematic-legacy/issues/1). Intel Macs are unsupported.
+
+## Tooling compatibility
+
+The installer includes SHA-256 checks for v0.4.3 and v0.4.2. Once you have the installer, the official tools and the game files, it can verify either version offline.
+
+For a newer v0.4.x patch, the installer can request an approved list of SHA-256 hashes from the [trilogy hub](https://github.com/JacopoBassan/the-cinematic-legacy) over HTTPS. This lookup downloads only compatibility data. The installer still verifies the tools, runtime libraries, source files and game data. If it cannot verify a new patch, use v0.4.3 or v0.4.2.
 
 ## OpenGOAL v0.4.2
 
@@ -36,7 +42,7 @@ Original input checks passed for the supported EU and USA discs with the pinned 
 
 The Linux workflow uses Ubuntu 24.04 x64. It builds the final TAR.GZ and checks archive hashes, executable modes, source files, the bundled Python runtime and native dependency operations.
 
-Launcher builds prefer the source shipped with the pinned OpenGOAL tools. The launcher merges source files into the active game folder, where older files can remain. The builder checks the selected source, the player’s disc and generated game files.
+Launcher builds prefer the source shipped with the verified OpenGOAL tools. The launcher merges source files into the active game folder, where older files can remain. The builder checks the selected source, the player’s disc and generated game files.
 
 Asset-free installer fixtures cover first install, updates, input and save preservation, wrong-game and running-game refusal, cancellation, rollback, child-process cleanup and retry. They use synthetic files and do not drive the real launcher or convert real game assets. They also check transaction marker ownership and inherited runtime settings. The workflow stores a `verification-linux-x64` receipt.
 

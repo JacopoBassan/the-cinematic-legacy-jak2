@@ -15,6 +15,7 @@ import tempfile
 import threading
 import uuid
 import platform_tools
+import tool_profiles
 from urllib.parse import quote
 from runtime_utils import ROOT,sha
 import game_config as games
@@ -123,6 +124,7 @@ def verify_payload(payload,game_config=None):
     selected = games.validate(game_config) if game_config is not None else games.load(ROOT)
     game = selected['game']
     config = games.compatibility(ROOT,selected)
+    config = tool_profiles.for_version(config, manifest.get('openGoalVersion', config['openGoalVersion']))
     runtime_name = platform_tools.tool_path(Path(), 'gk', config).name
     if manifest.get('schemaVersion') != 1 or manifest.get('runtimeSha256') != config['tools'][runtime_name]:
         raise ValueError('Unsupported payload manifest')
@@ -298,6 +300,7 @@ def _install_locked(payload, mod, backup, selected, game_config, *, base_data=No
             or sha(runtime) != manifest['runtimeSha256']):
         raise ValueError('Existing mod runtime is not the supported OpenGOAL version')
     config = games.compatibility(ROOT, selected)
+    config = tool_profiles.for_version(config, manifest.get('openGoalVersion', config['openGoalVersion']))
     for name in platform_tools.runtime_libraries(config):
         library = mod/name
         reject_reparse(library)

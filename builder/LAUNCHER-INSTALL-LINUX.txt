@@ -1,9 +1,9 @@
 Jak II: The Cinematic Legacy
 Linux x64 installer for Ubuntu and SteamOS.
 
-Use official OpenGOAL v0.4.2 and a supported EU or USA installation. Import this TAR.GZ through the game’s Features > Mods > Add from File menu. Leave the archive packed. Python and dependencies are included.
+Use official OpenGOAL v0.4.3 or v0.4.2 and a supported EU or USA installation. Import this TAR.GZ through the game’s Features > Mods > Add from File menu. Leave the archive packed. Python and dependencies are included.
 
 Keep your original saves. If the install fails, include your Linux distribution and the installer error in your report.
 
-If you used older tooling, rebuild the vanilla game with v0.4.2 first.
+If you used tooling older than v0.4.2, rebuild the vanilla game first.
 Keep the same mod entry when updating to retain your mod saves.

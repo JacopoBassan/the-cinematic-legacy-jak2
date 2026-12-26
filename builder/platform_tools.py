@@ -72,7 +72,7 @@ def runtime_libraries(config):
     target = config.get('platform', 'windows-x64')
     binaries = {tool_path(Path(), name, config).name for name in ('gk', 'goalc', 'extractor')}
     supplied = set(config['tools'])
-    if config['openGoalVersion'] != 'v0.4.2' and supplied <= binaries:
+    if not config['openGoalVersion'].startswith('v0.4.') and supplied <= binaries:
         # Older self-contained runtimes have no companion libraries.
         return ()
     libraries = RUNTIME_LIBRARIES[target]

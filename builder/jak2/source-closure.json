@@ -5,6 +5,9 @@
   "files": [
     "requirements.txt",
     "platform_tools.py",
+    "tool_profiles.py",
+    "previous-tools.json",
+    "runtime_utils.py",
     "fr3_fingerprint.py",
     "texture_packs.py",
     "platforms/macos-arm64.json",

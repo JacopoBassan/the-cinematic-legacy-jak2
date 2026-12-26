@@ -11,6 +11,7 @@ import sys
 import tempfile
 import uuid
 import platform_tools
+import tool_profiles
 import runtime_utils as builder
 import game_config as games
 import install as installer
@@ -146,6 +147,7 @@ def _install_generated(payload, mod, data, tools, job, game_config=None, build_m
     installer.verify_mod_path(mod, selected)
     manifest = installer.verify_payload(payload) if game_config is None else installer.verify_payload(payload, selected)
     config = games.compatibility(builder.ROOT, selected)
+    config = tool_profiles.for_version(config, manifest.get('openGoalVersion', config['openGoalVersion']))
     runtime_name = platform_tools.tool_path(mod, 'gk', config).name
     compiler_name = platform_tools.tool_path(mod, 'goalc', config).name
     installer.require_game_closed()
@@ -260,12 +262,18 @@ def execute(mod, iso, phase, game_config=None):
     verify_bundle(mod, selected)
     module = games.builder(selected)
     config = games.compatibility(builder.ROOT, selected)
-    tools = select_tools(mod.parents[4], config)
+    root = mod.parents[4]
+    active = root/'active/bin'
+    official = root/'versions/official'
+    installer.reject_reparse(active)
+    installer.reject_reparse(official)
+    config = tool_profiles.choose(config, active, official)
+    tools = select_tools(root, config)
     source = build_source_data(data, tools)
     if source != data:
         config = {**config, 'sourceData': str(source)}
     installer.require_game_closed()
-    print(f"Checking original {selected['displayName'].split(':')[0]} installation and pinned tooling {config['openGoalVersion']}", flush=True)
+    print(f"Checking original {selected['displayName'].split(':')[0]} installation and verified tooling {config['openGoalVersion']}", flush=True)
     # The builder independently verifies inputs at its own boundary. The first
     # launcher phase performs the early check before its compile step is offered.
     if phase == 'decompile':

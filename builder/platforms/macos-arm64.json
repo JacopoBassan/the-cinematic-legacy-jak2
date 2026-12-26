@@ -1,10 +1,10 @@
 {
   "platform": "macos-arm64",
-  "openGoalVersion": "v0.4.2",
+  "openGoalVersion": "v0.4.3",
   "tools": {
-    "extractor": "35762c128706c8bc977da9ce79fd78fb10c96bcfe0479f8c981520b2bde94749",
-    "gk": "4fdeba5e58c0c9e2470485f6781f943030fe0fa7fa914d395aa107fed7e5d5e1",
-    "goalc": "8bfd1e0bf4d082834f478ece4249a77771f70754a15dc9ad0b313b9d59e62f81",
+    "extractor": "dfd326268b203d4f04d2a934c1d3be512743bbce27771cc78bc2ec24d29f4387",
+    "gk": "3c6d4409810a4d5ae12f54bc1cb90dae05b781d9c2f3b19a02b4154fd7a68b5d",
+    "goalc": "355e4a960f98c8dc26819d988d88dc3908d84af7c9b9f8534f63234d013f076c",
     "libavcodec.63.dylib": "52fb7d446d071dd90f0383cbd8e762eb5c8b03873e2a409e7bc19d1efe6b54a9",
     "libavformat.63.dylib": "ef6ccd10552e410618fbf2a507abe0ad3d54fe88925092356cc33573e48ed8cb",
     "libavutil.61.dylib": "82296c344704fda73780efa709a2207703617d4beb8caa144e9f5b03e7df101b"
@@ -70,8 +70,8 @@
     }
   },
   "toolArchive": {
-    "url": "https://github.com/open-goal/jak-project/releases/download/v0.4.2/opengoal-macos-arm-v0.4.2.tar.gz",
-    "sha256": "ed160664253665678a5abfba0ba39ce72b21f3b886b4c206d1580d95150e6327"
+    "sha256": "e79dacf76739080244f596984823021dc06d8928419ade6fccbfdbf6d04ca2bd",
+    "url": "https://github.com/open-goal/jak-project/releases/download/v0.4.3/opengoal-macos-arm-v0.4.3.tar.gz"
   },
   "pythonRuntime": {
     "version": "3.11.18",

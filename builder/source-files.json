@@ -61,6 +61,7 @@
     "platforms/linux-x64.json",
     "platforms/macos-arm64.json",
     "platforms/windows-x64.json",
+    "previous-tools.json",
     "requirements.txt",
     "retarget_glb.py",
     "runtime_utils.py",
@@ -71,7 +72,8 @@
     "stages/inspect_faces.py",
     "stages/inspect_transformations.py",
     "stages/npc_builder.py",
-    "texture_packs.py"
+    "texture_packs.py",
+    "tool_profiles.py"
   ],
   "runtimeFiles": [
     "CREDITS.txt",
@@ -116,6 +118,7 @@
     "platform_tools.py",
     "platforms/linux-x64.json",
     "platforms/macos-arm64.json",
+    "previous-tools.json",
     "requirements.txt",
     "retarget_glb.py",
     "runtime_utils.py",
@@ -126,6 +129,7 @@
     "stages/inspect_faces.py",
     "stages/inspect_transformations.py",
     "stages/npc_builder.py",
-    "texture_packs.py"
+    "texture_packs.py",
+    "tool_profiles.py"
   ]
 }

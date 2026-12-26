@@ -10,9 +10,9 @@ Play Jak II with the cinematic character models. Includes Jak, Daxter, Dark Jak,
 
 ## Install
 
-**Updating from earlier tooling?** Select v0.4.2 in Launcher and rebuild the vanilla game before updating the mod. Keep the same mod entry to retain your saves.
+**Updating from tooling older than v0.4.2?** Select v0.4.3 in **Settings > Versions** and rebuild the vanilla game. Update your existing mod entry to keep your saves.
 
-Requires official OpenGOAL **v0.4.2** and a supported EU or USA game installation.
+Use official OpenGOAL **v0.4.3** or **v0.4.2** with a supported EU or USA game installation. Both versions have [built-in compatibility checks](docs/verification.md#tooling-compatibility).
 
 1. Install vanilla Jak II in [OpenGOAL Launcher](https://opengoal.dev), then close the game.
 2. Open **Settings > Mods**, paste this source URL, and press **Add**:
@@ -89,7 +89,7 @@ I’ve put a lot of care into checking these models, though full playthroughs st
 
 ## Development
 
-Based on [OG-Mod-Base](https://github.com/OpenGOAL-Mods/OG-Mod-Base) and [OpenGOAL](https://github.com/open-goal/jak-project). The template release metadata and licenses are retained; the game uses the official installed engine and tools. Model conversion is in `builder/`; the mod uses the pinned official runtime.
+Based on [OG-Mod-Base](https://github.com/OpenGOAL-Mods/OG-Mod-Base) and [OpenGOAL](https://github.com/open-goal/jak-project). The template release metadata and licenses are retained; the game uses the official installed engine and tools. Model conversion is in `builder/`; the mod uses the verified official runtime.
 
 Run `python tools/verify_mod_repository.py` and `python tools/run_tests.py` for verification. On macOS, use `TMPDIR=/private/tmp` when running the regression suite.
 

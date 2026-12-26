@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "game": "jak2",
-  "version": "0.3.11",
-  "openGoalVersion": "v0.4.2",
+  "version": "0.3.12",
+  "openGoalVersion": "v0.4.3",
   "platform": "windows-x64",
   "supportedSerials": [
     "SCES-51608",
@@ -12,9 +12,9 @@
     "avcodec-63.dll": "4e27c2a4e67fa7744579c5e1b81823c5ff8d93b36fe3df81f92b715f20cb0f3b",
     "avformat-63.dll": "6a590e2668049c83ea6ec266e0f9084a1a3626f2f01940360ef73e33cb58664a",
     "avutil-61.dll": "6369158f581f78eb43d1e7768e0d2960c7add2647f061ddb19f3414cd734d9a3",
-    "extractor.exe": "a79330b0f28d862a4773ff72c0167c52e37643762d50345ceb326f10989b033c",
-    "gk.exe": "21514e906fb54c279a6d9e26e0e6359ec6d8579fa65eeb56ef7e58992d81ad72",
-    "goalc.exe": "4a862644636c943cfa8528a3afd621343925275add1155dde71653ad25be92bb"
+    "extractor.exe": "58c14b1da06a2cfd403db3e96a005b5ad4b45f9033517b171bbb21b134597ef0",
+    "gk.exe": "c9e29aeb038d89e73a7f9568061b572842003ab94663f76d87ab49aad12b83a4",
+    "goalc.exe": "dc3c1dce8fac536b2134c47b6846584a883ec89f5aabb2b7d668d58d7c59d4b2"
   },
   "inputs": {},
   "source": {},
@@ -43,7 +43,7 @@
   "sourceTrees": {
     "goal_src": {
       "files": 4079,
-      "sha256": "a9d23157ace59c135b3097d2d5f9600fc96c31aae94230f479bfbb6e948c0649"
+      "sha256": "81b1ad3315b9b31e02545a9bd6eeebc6b7bbaa366581a04a5453fe1fea27e42a"
     },
     "decompiler": {
       "files": 84,

@@ -31,6 +31,11 @@ def prepare(inputs,output,version=None):
     config=json.loads((ROOT/'mod-release.json').read_text(encoding='utf-8'))
     game=config['game'];version=version or config['version']
     if version!=config['version']:raise ValueError('Commit the new mod version before packaging it')
+    versions = config['supportedOpenGoalVersions']
+    if (not isinstance(versions, list) or not versions or versions[0] != config['openGoalVersion']
+            or not all(isinstance(v, str) and re.fullmatch(r'v\d+\.\d+\.\d+', v) for v in versions)
+            or len(versions) != len(set(versions))):
+        raise ValueError('List each supported OpenGOAL version once, with the primary version first')
     inputs=Path(inputs).resolve();output=Path(output).resolve()
     if output.exists():raise ValueError('Use a new release output directory')
     if inputs==output or output.is_relative_to(inputs):raise ValueError('Keep input and output separate')
@@ -62,16 +67,19 @@ def prepare(inputs,output,version=None):
                         bytes=(output/'metadata.json').stat().st_size))
     commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()
     manifest=dict(schemaVersion=1,game=game,version=version,repository=config['repository'],
-                  sourceCommit=commit,openGoalVersion=config['openGoalVersion'],gameAssetsIncluded=False,files=records)
+                  sourceCommit=commit,openGoalVersion=config['openGoalVersion'],
+                  supportedOpenGoalVersions=versions,gameAssetsIncluded=False,files=records)
     (output/'release-manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
     names=[record['filename'] for record in records]+['release-manifest.json']
     (output/'SHA256SUMS.txt').write_text(''.join(shared.file_sha(output/name)+'  '+name+'\n' for name in names))
     base='https://github.com/'+config['repository']
     notes=(f"{config['displayName']} {version}\n\n{config['description']}\n\n"
            f"{config['releaseNotes']}\n\n"
-           f"Windows x64, Apple Silicon macOS, and Linux x64. Requires OpenGOAL {config['openGoalVersion']} and a supported EU or USA game installation. "
+           f"Windows x64, Apple Silicon macOS and Linux x64. Use official OpenGOAL {' or '.join(versions)} with a supported EU or USA game installation. "
            +('Jak 1 also requires vanilla Jak II in the same launcher. ' if game=='jak1' else '')+
-           '\n\nDownload the Windows ZIP, Mac TAR.GZ, or Linux TAR.GZ. In OpenGOAL Launcher, select the game and open Features > Mods > Add from File. '
+           '\n\nIn OpenGOAL Launcher, select your game and open **Features > Mods**. Update the existing entry to keep your mod saves. '
+           'For a first install, follow the [Launcher setup guide](https://github.com/JacopoBassan/the-cinematic-legacy#install). '
+           'For a manual install, use **Add from File** with the Windows ZIP, Mac TAR.GZ or Linux TAR.GZ. '
            'The installer builds the models from your own installed games. No game models or textures are included. Mod saves are separate from vanilla saves.\n\n'
            f'Comparisons: {base}/blob/main/docs/comparisons/{game}.md\n'
            f'Compatibility: {base}/blob/main/docs/verification.md\n'

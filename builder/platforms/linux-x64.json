@@ -1,29 +1,29 @@
 {
   "platform": "linux-x64",
-  "openGoalVersion": "v0.4.2",
+  "openGoalVersion": "v0.4.3",
   "tools": {
-    "extractor": "88232881f831aac96e1c9246e2bc52ae5e333a53e001ec3b6a11ea65ed249177",
-    "gk": "0fc5f3f62c3f955cbc3d07448f3160e28a11956f770d2177977ac71f2d33caea",
-    "goalc": "af1f1b385f54d947953747ed7fa48885e306aac4efbf994700fb0dfe9137c6b1",
+    "extractor": "84004a20d633d24df7a58c6af0c70ac46383fe385f8a70ee87e37a4855dc43fa",
+    "gk": "1c0f5a21fcc50c89c801d06b0aec8e8e4af98e427b98db13405d87de7437fdfd",
+    "goalc": "4aef763704ac3d02b816069f818de4bd40df1386c2e39670e54f8de6ee813514",
     "libavcodec.so.63": "caa086f65dd0acddc2d4d63e699897ab9fd93fd3552a3dedab3b1c12c046c099",
     "libavformat.so.63": "b91c63242ccf4edf2684f49b0d50912195e01b446557b52fbc1c650dfd69a003",
     "libavutil.so.61": "a9cb1e924cde698f5dbed0b3cbe1847ebea4985659376a4b3a68cfae6fbd9899"
   },
   "toolArchive": {
-    "url": "https://github.com/open-goal/jak-project/releases/download/v0.4.2/opengoal-linux-v0.4.2.tar.gz",
-    "sha256": "f4e5152795a7ef30c686a57dc4b48a115295c30e899bfee4c6d339455f55600e"
+    "sha256": "dc15f847a16933bc35aefa707e3f668c46abfbc6f0f0151ee775b06565114679",
+    "url": "https://github.com/open-goal/jak-project/releases/download/v0.4.3/opengoal-linux-v0.4.3.tar.gz"
   },
   "pythonRuntime": {
     "version": "3.11.18",
     "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261026/cpython-3.11.18%2B20261026-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz",
     "sha256": "17c4978a36c496dc53c08899ef8dad1ad2734f6325f08d6033a1e66419e0af26"
   },
-  "validationStatus": "Official v0.4.2 archive and source hashes verified. Native conversion and gameplay have not been retested.",
+  "validationStatus": "Official v0.4.3 archive and source hashes verified. Native conversion and gameplay have not been retested.",
   "gameProfiles": {
     "jak2": {
       "SCES-51608": {
         "elfHash": 18188891052467821088,
-        "validation": "Native archives are checked against a local build with the pinned v0.4.2 tools.",
+        "validation": "Native archives are checked against a local build with the selected verified tools.",
         "inputs": {
           "out/jak2/iso/GAME.CGO": "verify-native-rebuild"
         },
@@ -52,7 +52,7 @@
       },
       "SCUS-97265": {
         "elfHash": 18445016742498932084,
-        "validation": "Native archives are checked against a local build with the pinned v0.4.2 tools.",
+        "validation": "Native archives are checked against a local build with the selected verified tools.",
         "inputs": {
           "out/jak2/iso/GAME.CGO": "verify-native-rebuild"
         },

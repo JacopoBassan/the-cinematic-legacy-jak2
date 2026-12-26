@@ -1,0 +1,32 @@
+{
+  "tools": {
+    "windows-x64": {
+      "avcodec-63.dll": "4e27c2a4e67fa7744579c5e1b81823c5ff8d93b36fe3df81f92b715f20cb0f3b",
+      "avformat-63.dll": "6a590e2668049c83ea6ec266e0f9084a1a3626f2f01940360ef73e33cb58664a",
+      "avutil-61.dll": "6369158f581f78eb43d1e7768e0d2960c7add2647f061ddb19f3414cd734d9a3",
+      "extractor.exe": "a79330b0f28d862a4773ff72c0167c52e37643762d50345ceb326f10989b033c",
+      "gk.exe": "21514e906fb54c279a6d9e26e0e6359ec6d8579fa65eeb56ef7e58992d81ad72",
+      "goalc.exe": "4a862644636c943cfa8528a3afd621343925275add1155dde71653ad25be92bb"
+    },
+    "linux-x64": {
+      "extractor": "88232881f831aac96e1c9246e2bc52ae5e333a53e001ec3b6a11ea65ed249177",
+      "gk": "0fc5f3f62c3f955cbc3d07448f3160e28a11956f770d2177977ac71f2d33caea",
+      "goalc": "af1f1b385f54d947953747ed7fa48885e306aac4efbf994700fb0dfe9137c6b1",
+      "libavcodec.so.63": "caa086f65dd0acddc2d4d63e699897ab9fd93fd3552a3dedab3b1c12c046c099",
+      "libavformat.so.63": "b91c63242ccf4edf2684f49b0d50912195e01b446557b52fbc1c650dfd69a003",
+      "libavutil.so.61": "a9cb1e924cde698f5dbed0b3cbe1847ebea4985659376a4b3a68cfae6fbd9899"
+    },
+    "macos-arm64": {
+      "extractor": "35762c128706c8bc977da9ce79fd78fb10c96bcfe0479f8c981520b2bde94749",
+      "gk": "4fdeba5e58c0c9e2470485f6781f943030fe0fa7fa914d395aa107fed7e5d5e1",
+      "goalc": "8bfd1e0bf4d082834f478ece4249a77771f70754a15dc9ad0b313b9d59e62f81",
+      "libavcodec.63.dylib": "52fb7d446d071dd90f0383cbd8e762eb5c8b03873e2a409e7bc19d1efe6b54a9",
+      "libavformat.63.dylib": "ef6ccd10552e410618fbf2a507abe0ad3d54fe88925092356cc33573e48ed8cb",
+      "libavutil.61.dylib": "82296c344704fda73780efa709a2207703617d4beb8caa144e9f5b03e7df101b"
+    }
+  },
+  "goal_src": {
+    "files": 4079,
+    "sha256": "a9d23157ace59c135b3097d2d5f9600fc96c31aae94230f479bfbb6e948c0649"
+  }
+}

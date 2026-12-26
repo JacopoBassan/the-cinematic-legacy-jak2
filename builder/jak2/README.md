@@ -11,7 +11,7 @@ coefficient arrays. The builder generates those locally and produces exactly
 five FR3 files and one scoped GAME.CGO update. Generated payloads must not be
 published as source releases.
 
-The builder uses official OpenGOAL **v0.4.2** on Windows x64, Linux x64 and
+The builder uses official OpenGOAL **v0.4.3** or **v0.4.2** on Windows x64, Linux x64 and
 Apple Silicon macOS. Intel Macs are unsupported.
 Compatibility profiles distinguish PAL SCES-51608 and USA SCUS-97265 v2.01 by
 the actual ELF and consumed archive hashes. Native GAME archives are checked
@@ -26,7 +26,7 @@ Samos's unused legacy stadium morph bank is not activated or rebased.
 
 `build_release.py` exposes `preflight(data, tools, config)` and
 `build(data, tools, work, output, config)`. Both require the original installation
-and pinned official tools. Build destinations must be new, separate directories
+and verified official tools. Build destinations must be new, separate directories
 outside the installation. The build never launches the game, edits installed
 files, or accesses saves. Temporary selective imports are asset-processing
 projects without a game executable or full audio copy.

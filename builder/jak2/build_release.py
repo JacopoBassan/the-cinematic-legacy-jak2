@@ -23,6 +23,7 @@ HERE = Path(__file__).resolve().parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 import platform_tools
+import tool_profiles
 import native_archives
 from texture_packs import Fr3, apply_texture_changes, has_replacements, replacement_folder, texture_changes
 GAME = 'jak2'
@@ -157,7 +158,8 @@ def regional_config(data, config):
 
 def preflight(data, tools, config, *, allow_texture_pack=False):
     data, tools = Path(data).resolve(), Path(tools).resolve()
-    if config.get('game') != GAME or config.get('openGoalVersion') != 'v0.4.2':
+    if config.get('game') != GAME or (config.get('openGoalVersion') not in (tool_profiles.PRIMARY, tool_profiles.PREVIOUS)
+                                     and not tool_profiles.future(config.get('openGoalVersion'))):
         raise ValueError('This builder requires a pinned, validated Jak II release definition')
     if sys.flags.optimize or sys.version_info < (3, 11):
         raise ValueError('Python 3.11 or newer without -O is required')
@@ -193,6 +195,7 @@ def preflight(data, tools, config, *, allow_texture_pack=False):
                 mismatches[name] = actual
                 continue
             raise ValueError(f'Unsupported or modified native graphics: {Path(name).name}')
+    tool_profiles.check_sources(source, selected)
     for folder, expected in selected['sourceTrees'].items():
         if tree_hash(source / folder) != expected:
             raise ValueError(f'Unsupported source/configuration tree: {folder}')
@@ -460,6 +463,7 @@ def main():
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
     config = platform_tools.select(json.loads(args.config.read_text(encoding='utf-8')), args.platform)
+    config = tool_profiles.choose(config, args.tools)
     for field, value in (('sourceData', args.source_data), ('discData', args.disc_data)):
         if value is not None:
             config[field] = str(value.resolve())
