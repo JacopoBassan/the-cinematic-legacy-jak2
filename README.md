@@ -1,4 +1,4 @@
-# Jak II: The Cinematic Legacy
+![Jak II: The Cinematic Legacy. Original Jak and Daxter on the left, cinematic models on the right.](artwork/banner.jpg)
 
 Play Jak II with the cinematic character models. Includes Jak, Daxter, Dark Jak, Sig, Ashelin, Samos and Keira.
 

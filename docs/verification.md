@@ -67,7 +67,9 @@ These checks were recorded before the 2026-11-11 repository split.
 
 The [gallery](comparisons/jak2.md) shows the original and cinematic models side by side. The [comparison manifest](comparisons/manifest.json) records file hashes, capture details, and the source revision for each converted image.
 
-Use real captures for comparisons and launcher thumbnails. Keep the same framing and scale for both panels. The converted gallery images use progressive JPEG at quality 94 with full color resolution. Keep launcher thumbnails lossless. Do not use image generation, redraw details, retouch colors or upscale captures. Thumbnail source hashes and crop rectangles are recorded in [`mod-source-provenance.json`](../mod-source-provenance.json).
+Keep the same framing and scale for each pair of in-game screenshots. The gallery uses progressive JPEG at quality 94 with full color resolution. Do not generate images, redraw details, retouch colors or upscale captures.
+
+The README banner and launcher artwork use textured renders of the original and cinematic models. The installer stores a lossless PNG copy of the launcher cover. [Artwork provenance](../mod-source-provenance.json) records the source and output hashes.
 
 ## Limits
 
